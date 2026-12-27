@@ -1,0 +1,8 @@
+
+io.github.juangalisteo.myprompter.RecorridoTest:.....
+
+Time: 111.127
+
+OK (5 tests)
+
+
