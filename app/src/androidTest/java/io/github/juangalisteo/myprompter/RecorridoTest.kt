@@ -43,9 +43,14 @@ class RecorridoTest {
         // El reloj cambia sin parar: no hay que esperar a que la pantalla esté quieta.
         Configurator.getInstance().waitForIdleTimeout = 300
         BaseDatos.de(app).listar().forEach { BaseDatos.de(app).borrar(it.id) }
+        abrirApp()
+    }
+
+    private fun abrirApp() {
         val intento = app.packageManager.getLaunchIntentForPackage(app.packageName)!!
         app.startActivity(intento.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
         ver("nuevo")
+        Thread.sleep(800)
     }
 
     private fun ver(id: String, espera: Long = 8000): UiObject2 {
@@ -185,18 +190,73 @@ class RecorridoTest {
         comprobarGaleria()
 
         ver("pestanaHechos").click()
-        hay(texto(R.string.volver_a_grabar))
+        hay(texto(R.string.guion_ejemplo))
         Thread.sleep(2500)
         foto("15_hechos")
         ver("titulo").longClick()
         hay(texto(R.string.devolver))
         foto("17_menu_hechos")
         movil.pressBack()
-        ver("editar").click()
+        ver("titulo").click()
         ver("listo")
+        hay(texto(R.string.volver_a_grabar))
         foto("16_editar_hecho")
         ver("volver").click()
         ver("nuevo")
+    }
+
+    @Test
+    fun d_listaLlenaPorGrabar() = listaLlena(hechos = false)
+
+    @Test
+    fun e_listaLlenaHechos() = listaLlena(hechos = true)
+
+    private fun listaLlena(hechos: Boolean) {
+        val letra = if (hechos) "hechos" else "grabar"
+        for (n in 1..14) {
+            BaseDatos.de(app).guardar(Guion(titulo = "Vídeo $n", texto = "Texto $n", hecho = hechos))
+        }
+        abrirApp()
+        if (hechos) {
+            ver("pestanaHechos").click()
+            Thread.sleep(900)
+        }
+        hay("Vídeo 14")
+        foto("20_llena_$letra")
+
+        // El menú de la tarjeta de más abajo tiene que verse entero.
+        movil.findObjects(By.textStartsWith("Vídeo ")).maxByOrNull { it.visibleBounds.bottom }!!.longClick()
+        Thread.sleep(700)
+        foto("21_menu_abajo_$letra")
+        val editar = hay(texto(R.string.editar)).visibleBounds
+        val eliminar = hay(texto(R.string.eliminar)).visibleBounds
+        assertEquals("El menú se corta", editar.height(), eliminar.height())
+        assertTrue("El menú se sale por abajo", eliminar.bottom < movil.displayHeight - 130)
+        movil.pressBack()
+        Thread.sleep(500)
+
+        // Deslizar un poco: se ve la papelera. Tocarla elimina, y se puede deshacer.
+        val alto = hay("Vídeo 14").visibleBounds.centerY()
+        movil.swipe(700, alto, 400, alto, 40)
+        Thread.sleep(600)
+        foto("22_papelera_$letra")
+        movil.click(960, alto)
+        hay(texto(R.string.guion_eliminado))
+        assertEquals(13, BaseDatos.de(app).listar().size)
+        hay(texto(R.string.deshacer)).click()
+        hay("Vídeo 14")
+        assertEquals(14, BaseDatos.de(app).listar().size)
+
+        // Deslizar del todo: se elimina al soltar.
+        movil.swipe(1000, alto, 100, alto, 40)
+        hay(texto(R.string.guion_eliminado))
+        assertEquals(13, BaseDatos.de(app).listar().size)
+
+        // La lista sigue subiendo, y la pestaña no ha cambiado.
+        movil.swipe(540, 1700, 540, 700, 20)
+        Thread.sleep(800)
+        hay("Vídeo 1")
+        assertTrue(ver(if (hechos) "pestanaHechos" else "pestanaPendientes").isSelected)
     }
 
     /** La toma tiene imagen y sonido, y dura al menos lo que marcaba el reloj. */

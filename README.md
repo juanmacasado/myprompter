@@ -53,7 +53,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 
 | | |
 |---|---|
-| **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos. |
+| **Tus guiones** | Dos pestañas, **Por grabar** y **Hechos**. Se cambia tocando o deslizando. Al guardar un vídeo, su guion pasa solo a Hechos, y al tocarlo puedes editarlo o volver a grabarlo. |
 | **Texto junto a la cámara** | Se ven 3 líneas arriba, cerca del objetivo, para no desviar la mirada ni tapar la cara. No sale en el vídeo. |
 | **Velocidad constante** | El texto sube siempre igual, a unas 150 palabras por minuto, sea corto o largo. |
 | **Duración** | 1, 2, 5 minutos, el tiempo que quieras (icono del reloj) o **sin límite**. |
@@ -64,6 +64,7 @@ Grabar un vídeo hablando a cámara obliga a elegir: o te aprendes el texto, o l
 | **Revisión** | Ves la toma y decides: **Repetir** o **Guardar** en la galería. |
 | **Pegar de un toque** | Un icono mete en el guion el texto que tengas copiado. |
 | **Menús al mantener pulsado** | En un guion: editar, copiar su texto, eliminarlo o devolverlo a Por grabar. En el texto: copiarlo entero, seleccionar un trozo o eliminarlo. |
+| **Deslizar para eliminar** | Desliza una tarjeta a la izquierda y aparece la papelera. Para cambiar de pestaña con el dedo, desliza por la zona libre. |
 | **Deshacer** | Al eliminar algo tienes unos segundos para recuperarlo. |
 | **Guion de ejemplo** | Con la lista vacía, toca el logo y se carga uno de un minuto para probar la app. |
 
@@ -88,7 +89,7 @@ Para actualizar, instala la APK nueva encima: los guiones se conservan.
 4. Vuelve a pulsar el botón para parar. Si te pasas del tiempo, el punto del reloj se pone rojo, pero la grabación no se corta sola.
 5. **04 · Guardar**: mira la toma y guárdala, o repítela. Los vídeos van a `Movies/MyPrompter`, con el nombre del guion, la fecha y la hora.
 
-En **Hechos**, cada guion lleva a la vista **Editar** y **Volver a grabar**.
+En **Hechos**, toca un guion para editarlo o **volver a grabarlo**. Para eliminar uno, desliza su tarjeta a la izquierda.
 
 > [!TIP]
 > No grabes la pantalla a la vez que usas MyPrompter: las dos aplicaciones piden el micrófono y una puede quedarse sin sonido.
@@ -130,6 +131,7 @@ MYPROMPTER
 │       │   │   ├── EditarActivity.kt   Texto y duración
 │       │   │   ├── GrabarActivity.kt   Cámara, texto y revisión
 │       │   │   ├── Avisos.kt           Menús y avisos con «Deshacer»
+│       │   │   ├── FilaDeslizable.kt   Tarjeta que se desliza para eliminar
 │       │   │   ├── BaseDatos.kt        Guiones en SQLite
 │       │   │   ├── Galeria.kt          Guarda el vídeo
 │       │   │   └── Guion.kt            Datos y cálculo del tiempo
@@ -158,7 +160,8 @@ MYPROMPTER
 Cada cambio en `main` pasa primero por un móvil virtual con Android 10 y pantalla de 1080 × 2340. Si algo falla, la APK no se publica. Las pruebas recorren la app entera:
 
 - Escribir, pegar, vaciar, deshacer y guardar un guion.
-- Los menús al mantener pulsado y el cambio de pestaña deslizando.
+- Los menús al mantener pulsado, también con la lista llena, y el cambio de pestaña deslizando.
+- Deslizar una tarjeta para eliminarla, en las dos pestañas.
 - Grabar una toma, comprobar que lleva imagen y sonido, y que llega a la galería.
 
 Las capturas de la última prueba quedan en la rama [`capturas`](../../tree/capturas).
