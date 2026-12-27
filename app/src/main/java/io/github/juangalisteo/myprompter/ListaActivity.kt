@@ -20,6 +20,7 @@ class ListaActivity : ComponentActivity() {
 
     private val paginas by lazy { findViewById<ViewPager2>(R.id.paginas) }
     private val hojas = arrayOfNulls<Hoja>(2)
+    private var filaAbierta: FilaDeslizable? = null
     private val guiones = arrayOf(emptyList<Guion>(), emptyList<Guion>())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +52,7 @@ class ListaActivity : ComponentActivity() {
         val (hechos, pendientes) = BaseDatos.de(this).listar().partition { it.hecho }
         guiones[POR_GRABAR] = pendientes
         guiones[HECHOS] = hechos
+        filaAbierta = null
         hojas.forEach { it?.pintar() }
 
         pestana(POR_GRABAR).text = "Por grabar (${pendientes.size})"
@@ -117,22 +119,29 @@ class ListaActivity : ComponentActivity() {
         override fun getItemId(posicion: Int) = guiones[cual][posicion].id
 
         override fun getView(posicion: Int, reciclada: View?, padre: ViewGroup): View {
-            val diseno = if (cual == HECHOS) R.layout.fila_hecho else R.layout.fila
-            val fila = reciclada ?: layoutInflater.inflate(diseno, padre, false)
+            val fila = reciclada ?: layoutInflater.inflate(R.layout.fila, padre, false)
             val guion = guiones[cual][posicion]
             fila.findViewById<TextView>(R.id.titulo).text = guion.titulo
+
+            val deslizable = fila.findViewById<FilaDeslizable>(R.id.deslizable)
+            deslizable.cerrar(animado = false)
+            deslizable.alEliminar = { eliminar(guion) }
+            deslizable.alAbrir = { abierta ->
+                // Solo una tarjeta abierta a la vez.
+                if (filaAbierta !== abierta) filaAbierta?.cerrar(animado = true)
+                filaAbierta = abierta
+            }
+
             val tarjeta = fila.findViewById<View>(R.id.tarjeta)
             tarjeta.setOnClickListener { abrir(EditarActivity::class.java, guion.id) }
             tarjeta.setOnLongClickListener {
                 menuGuion(tarjeta, guion)
                 true
             }
-            fila.findViewById<View>(R.id.editar)?.setOnClickListener {
-                abrir(EditarActivity::class.java, guion.id)
-            }
-            fila.findViewById<View>(R.id.grabar).setOnClickListener {
-                abrir(GrabarActivity::class.java, guion.id)
-            }
+            // En «Hechos» la tarjeta lleva solo el nombre: al tocarla se edita o se vuelve a grabar.
+            val grabar = fila.findViewById<View>(R.id.grabar)
+            grabar.visibility = if (cual == HECHOS) View.GONE else View.VISIBLE
+            grabar.setOnClickListener { abrir(GrabarActivity::class.java, guion.id) }
             return fila
         }
     }
@@ -160,11 +169,15 @@ class ListaActivity : ComponentActivity() {
             }
         }
         opciones += Opcion(R.string.eliminar, R.drawable.ic_papelera, peligro = true) {
-            BaseDatos.de(this).borrar(guion.id)
-            refrescar()
-            avisarEliminado(guion)
+            eliminar(guion)
         }
         mostrarMenu(tarjeta, opciones)
+    }
+
+    private fun eliminar(guion: Guion) {
+        BaseDatos.de(this).borrar(guion.id)
+        refrescar()
+        avisarEliminado(guion)
     }
 
     private fun avisarEliminado(guion: Guion) = mostrarAviso(R.string.guion_eliminado) {

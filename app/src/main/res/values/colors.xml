@@ -12,5 +12,6 @@
     <color name="tiempo_libre">#8E8E93</color>
     <color name="menu">#2A2E35</color>
     <color name="peligro">#FF7A6B</color>
+    <color name="borrar">#D93A2F</color>
     <color name="velo">#B3000000</color>
 </resources>

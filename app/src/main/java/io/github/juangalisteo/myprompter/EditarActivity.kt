@@ -264,6 +264,8 @@ class EditarActivity : ComponentActivity() {
             consejoTiempo(contarPalabras(texto.text.toString()), segundos)
         findViewById<View>(R.id.pegar).visibility =
             if (texto.text.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.grabar)
+            .setText(if (guion.hecho) R.string.volver_a_grabar else R.string.grabar)
         findViewById<View>(R.id.devolver).visibility =
             if (guion.hecho) View.VISIBLE else View.GONE
     }

@@ -10,7 +10,7 @@ Cambios importantes, de la versión más nueva a la más antigua. Versiones seg�
 - Al mantener pulsado un guion de la lista: editar, copiar su texto o eliminarlo.
 - Al mantener pulsado el texto dentro de un guion: copiarlo entero, seleccionar un trozo o eliminarlo.
 - Cambio entre **Por grabar** y **Hechos** deslizando con el dedo.
-- En Hechos, cada guion lleva a la vista **Editar** y **Volver a grabar**.
+- Al deslizar una tarjeta a la izquierda aparece la papelera; si se desliza hasta más de la mitad, se elimina.
 - Pruebas automáticas en un móvil virtual antes de publicar cada APK.
 - Aviso con **Deshacer** al eliminar un guion o su texto, en vez de preguntar cada vez.
 
@@ -20,7 +20,7 @@ Cambios importantes, de la versión más nueva a la más antigua. Versiones seg�
 - Hechos muestra el logo cuando está vacío.
 - Volver y borrar son iconos redondos, como en la pantalla de grabar. La papelera deja el guion en blanco sin salir de la pantalla.
 - Al guardar sin texto, la app avisa en vez de salir.
-- En la lista se ve solo el nombre de cada guion, sin la duración ni las palabras.
+- Tarjetas más pequeñas, con solo el nombre del guion. En Hechos, al tocarlas se puede editar o volver a grabar.
 - El guion de ejemplo ya no aparece solo al instalar la app.
 
 ## [1.3.0] · 2026-12-27

@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.ColorDrawable
 import android.graphics.Color
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -53,20 +54,35 @@ fun Activity.mostrarMenu(ancla: View, opciones: List<Opcion>, punto: Pair<Int, I
     val filas = (0 until lista.childCount).map { lista.getChildAt(it) as TextView }
     val textoMayor = filas.maxOf { it.paint.measureText(it.text.toString()) }
     val ancho = maxOf(textoMayor + 76 * densidad, 196 * densidad).toInt()
+    lista.measure(
+        View.MeasureSpec.makeMeasureSpec(ancho, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+    )
+    val alto = lista.measuredHeight
     menu.width = ancho
-    if (punto == null) {
-        menu.showAsDropDown(ancla, (14 * densidad).toInt(), (8 * densidad).toInt())
-        return
+    menu.height = alto
+
+    // Zona visible, sin la barra de botones del móvil ni el teclado.
+    val visible = Rect().also { window.decorView.getWindowVisibleDisplayFrame(it) }
+    val margen = (8 * densidad).toInt()
+    val lugar = IntArray(2).also { ancla.getLocationOnScreen(it) }
+    val x: Int
+    val y: Int
+    if (punto != null) {
+        x = punto.first - ancho / 2
+        y = punto.second - alto / 2
+    } else {
+        x = lugar[0] + (14 * densidad).toInt()
+        // Debajo de la tarjeta; si no cabe, encima.
+        val debajo = lugar[1] + ancla.height + margen
+        y = if (debajo + alto <= visible.bottom - margen) debajo else lugar[1] - alto - margen
     }
-    // Que no se salga de la pantalla.
-    val pantalla = window.decorView
-    val margen = (12 * densidad).toInt()
-    val alto = ((48 * opciones.size + 12) * densidad).toInt()
-    val x = (punto.first - ancho / 2)
-        .coerceIn(margen, maxOf(margen, pantalla.width - ancho - margen))
-    val y = (punto.second - alto / 2)
-        .coerceIn(margen, maxOf(margen, pantalla.height - alto - margen))
-    menu.showAtLocation(ancla, Gravity.NO_GRAVITY, x, y)
+    menu.showAtLocation(
+        ancla,
+        Gravity.NO_GRAVITY,
+        x.coerceIn(margen, maxOf(margen, visible.right - ancho - margen)),
+        y.coerceIn(visible.top + margen, maxOf(visible.top + margen, visible.bottom - alto - margen)),
+    )
 }
 
 /** Aviso corto abajo. Con [deshacer], lleva un botón para volver atrás. */
