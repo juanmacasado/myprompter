@@ -40,6 +40,7 @@ import androidx.camera.video.VideoCapture
 import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -82,6 +83,9 @@ class GrabarActivity : ComponentActivity() {
     /** Momento en que empieza a subir el texto. Vale 0 mientras no ha llegado. */
     private var inicio = 0L
     private var cancelada = false
+
+    /** La revisión estaba en marcha al salir de la app: hay que reanudarla al volver. */
+    private var reanudarVideo = false
 
     private val espera = Handler(Looper.getMainLooper())
     private val disco = Executors.newSingleThreadExecutor()
@@ -133,6 +137,11 @@ class GrabarActivity : ComponentActivity() {
         super.onResume()
         // Si se dieron los permisos desde los ajustes del móvil, seguimos.
         if (::guion.isInitialized && proveedor == null && tienePermisos()) prepararCamara()
+        // Al volver de segundo plano, la revisión sigue donde estaba.
+        if (estado == Estado.REVISION && reanudarVideo) {
+            reanudarVideo = false
+            video.start()
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -158,6 +167,11 @@ class GrabarActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        // Fuera de la app no debe seguir sonando la revisión.
+        if (estado == Estado.REVISION && video.isPlaying) {
+            video.pause()
+            reanudarVideo = true
+        }
         // Una llamada o salir de la app: se corta la toma, pero no se pierde.
         if (estado == Estado.CUENTA) volverAEspera()
         if (estado == Estado.GRABANDO) parar()
@@ -165,6 +179,7 @@ class GrabarActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (estado == Estado.REVISION || estado == Estado.GUARDANDO) video.stopPlayback()
         espera.removeCallbacksAndMessages(null)
         Choreographer.getInstance().removeFrameCallback(fotograma)
         grabacion?.close()
@@ -457,11 +472,18 @@ class GrabarActivity : ComponentActivity() {
             avisar(R.string.error_grabar)
             true
         }
+        reanudarVideo = false
         video.setVideoURI(Uri.fromFile(archivo))
-        video.start()
+        // Si la toma se cierra estando ya en segundo plano, no se reproduce hasta volver.
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            video.start()
+        } else {
+            reanudarVideo = true
+        }
     }
 
     private fun repetir() {
+        reanudarVideo = false
         video.stopPlayback()
         toma?.delete()
         toma = null
