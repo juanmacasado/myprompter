@@ -138,7 +138,16 @@ class GrabarActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) return
+        if (hasFocus) ajustarPantalla()
+    }
+
+    /** Pantalla completa al grabar; al revisar, con la barra del móvil para que no tape los botones. */
+    @Suppress("DEPRECATION")
+    private fun ajustarPantalla() {
+        if (estado == Estado.REVISION || estado == Estado.GUARDANDO) {
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+            return
+        }
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
             View.SYSTEM_UI_FLAG_FULLSCREEN or
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
@@ -434,6 +443,7 @@ class GrabarActivity : ComponentActivity() {
 
     private fun revisar(archivo: File) {
         estado = Estado.REVISION
+        ajustarPantalla()
         proveedor?.unbindAll()
         captura = null
         boton.isEnabled = false
@@ -458,6 +468,7 @@ class GrabarActivity : ComponentActivity() {
         findViewById<View>(R.id.capaRevision).visibility = View.GONE
         findViewById<View>(R.id.capaCamara).visibility = View.VISIBLE
         volverAEspera()
+        ajustarPantalla()
         encenderCamara()
     }
 

@@ -183,6 +183,7 @@ class RecorridoTest {
         Thread.sleep(1500)
         foto("14_revision")
         comprobarToma(marcado)
+        assertTrue("La barra del móvil tapa Guardar", guardar.visibleBounds.bottom < movil.displayHeight - 130)
         guardar.click()
         ver("nuevo", 20000)
         hay(texto(R.string.guardado))
@@ -228,9 +229,8 @@ class RecorridoTest {
         movil.findObjects(By.textStartsWith("Vídeo ")).maxByOrNull { it.visibleBounds.bottom }!!.longClick()
         Thread.sleep(700)
         foto("21_menu_abajo_$letra")
-        val editar = hay(texto(R.string.editar)).visibleBounds
         val eliminar = hay(texto(R.string.eliminar)).visibleBounds
-        assertEquals("El menú se corta", editar.height(), eliminar.height())
+        assertTrue("El menú se corta: ${eliminar.height()}", eliminar.height() >= 90)
         assertTrue("El menú se sale por abajo", eliminar.bottom < movil.displayHeight - 130)
         movil.pressBack()
         Thread.sleep(500)

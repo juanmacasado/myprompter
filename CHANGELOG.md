@@ -23,6 +23,11 @@ Cambios importantes, de la versión más nueva a la más antigua. Versiones seg�
 - Tarjetas más pequeñas, con solo el nombre del guion. En Hechos, al tocarlas se puede editar o volver a grabar.
 - El guion de ejemplo ya no aparece solo al instalar la app.
 
+### Corregido
+
+- El menú de una tarjeta de abajo salía cortado: ahora se abre hacia arriba.
+- Al revisar la toma, la barra del móvil podía tapar los botones.
+
 ## [1.3.0] · 2026-12-27
 
 ### Añadido
